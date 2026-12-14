@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angles d'Euler</title>
+<meta name="claude:search" content="Page interactive qui explique les angles d'Euler (précession ψ, nutation θ, rotation propre φ) pour orienter une base b2 par rapport à une base b1. Trois curseurs font varier les angles ; une vue 3D orientable à la souris et les trois figures planes de calcul se mettent à jour en direct, avec les projections des vecteurs. Une toupie peut être affichée, orientée comme la base b2. Ressource de cours de cinématique du solide en classe préparatoire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ededea);--mut:light-dark(#5b5b57,#a8a8a2);--pl:light-dark(#e6e6e2,#262624);--ln:light-dark(#c9c9c4,#3a3a37);--b1:light-dark(#141414,#ededea);--b1p:light-dark(#1f63d6,#5c9bff);--b1s:light-dark(#178a35,#43c463);--b2:light-dark(#d9202a,#ff5b60);--ac:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:500;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}
+.v{display:inline-block;position:relative;padding-top:.3em;font-family:"STIX Two Text",Georgia,serif;font-style:italic;line-height:1}
+.v::before{content:"";position:absolute;left:.05em;right:0;top:.05em;border-top:1.2px solid currentColor}
+.v::after{content:"";position:absolute;right:-.05em;top:-.14em;border:.2em solid transparent;border-left:.36em solid currentColor;border-right:0}
+.c1{color:var(--b1)}.cp{color:var(--b1p)}.cs{color:var(--b1s)}.c2{color:var(--b2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+body{display:flex;flex-direction:column}
+@media(min-width:861px){body{height:100vh;overflow:hidden}}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 16px 8px}
+header h1{font-size:clamp(24px,2.4vw,34px)}
+header p{flex:1;color:var(--mut);margin:0;font-size:14px;line-height:1.5;min-width:240px}
+#top{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px 12px;padding:0 16px 12px}
+@media(max-width:860px){#top{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}}
+#stage{position:relative;background:var(--pl);min-height:300px}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#hint{position:absolute;left:10px;bottom:6px;font-size:13px;color:var(--mut);pointer-events:none}
+#figs{display:flex;flex-direction:column;gap:8px;min-height:0}
+.fc{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--pl);padding:6px 10px 4px}
+.fc h3{font-size:14px;font-weight:500;margin:0;line-height:1.35}
+.fc .st{font-size:12px;color:var(--mut);margin:0;line-height:1.4}
+.fc svg{flex:1;min-height:0;width:100%;display:block}
+@media(max-width:860px){.fc svg{flex:none;height:240px}}
+#panel{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.sl{display:flex;align-items:center;gap:8px;flex:1 1 220px}
+.sl label{font-size:14px;white-space:nowrap}
+.sl .m{font-size:21px}
+input[type=range]{flex:1;height:36px;accent-color:var(--ink)}
+input[type=number]{font:16px "Hanken Grotesk",sans-serif;width:4.4em;padding:4px 6px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.tg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+.tg label{display:flex;align-items:center;gap:5px;min-height:32px;cursor:pointer}
+.tg input{width:17px;height:17px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 14px "Hanken Grotesk",sans-serif;min-height:38px;padding:0 14px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b1p);outline-offset:2px}
+#obj{background:var(--ac);color:#141414;border-color:#141414}
+#obj[aria-pressed=true]{background:#141414;color:var(--ac);border-color:var(--ac)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+  <h1>Angles d'Euler</h1>
+  <p>Orientation de b<sub>2</sub> par rapport à b<sub>1</sub> : précession <span class="m">ψ</span> autour de <span class="v c1">z<sub>1</sub></span>, nutation <span class="m">θ</span> autour de <span class="v cp">u</span>, rotation propre <span class="m">φ</span> autour de <span class="v cs">z<sub>2</sub></span> (angles en degrés, de 0 à 360°).</p>
+  <button id="thm" aria-pressed="false">Mode sombre</button>
+</header>
+<section id="top">
+  <div id="stage"><canvas id="cv" aria-label="Vue 3D des bases b1, b', b'' et b2"></canvas><div id="hint">Glisser pour tourner la vue</div></div>
+  <div id="figs">
+    <div class="fc"><h3>1. Précession <span class="m">ψ</span> autour de <span class="v c1">z<sub>1</sub></span></h3><p class="st">b<sub>1</sub> → b′ = (<span class="v cp">u</span>, <span class="v cp">v</span>, <span class="v c1">z<sub>1</sub></span>), <span class="m">ψ</span> = (<span class="v c1">x<sub>1</sub></span>, <span class="v cp">u</span>) = (<span class="v c1">y<sub>1</sub></span>, <span class="v cp">v</span>)</p><svg id="f1" viewBox="-112 -118 232 150"></svg></div>
+    <div class="fc"><h3>2. Nutation <span class="m">θ</span> autour de <span class="v cp">u</span></h3><p class="st">b′ → b″ = (<span class="v cp">u</span>, <span class="v cs">w</span>, <span class="v cs">z<sub>2</sub></span>), <span class="m">θ</span> = (<span class="v cp">v</span>, <span class="v cs">w</span>) = (<span class="v c1">z<sub>1</sub></span>, <span class="v cs">z<sub>2</sub></span>)</p><svg id="f2" viewBox="-112 -118 232 150"></svg></div>
+    <div class="fc"><h3>3. Rotation propre <span class="m">φ</span> autour de <span class="v cs">z<sub>2</sub></span></h3><p class="st">b″ → b<sub>2</sub> = (<span class="v c2">x<sub>2</sub></span>, <span class="v c2">y<sub>2</sub></span>, <span class="v cs">z<sub>2</sub></span>), <span class="m">φ</span> = (<span class="v cp">u</span>, <span class="v c2">x<sub>2</sub></span>) = (<span class="v cs">w</span>, <span class="v c2">y<sub>2</sub></span>)</p><svg id="f3" viewBox="-112 -118 232 150"></svg></div>
+  </div>
+  <div id="panel">
+    <div class="sl"><label for="rpsi">Précession <span class="m cp">ψ</span></label><input type="range" id="rpsi" min="0" max="360" step="1" value="30"><input type="number" id="npsi" min="0" max="360" value="30" aria-label="ψ en degrés"></div>
+    <div class="sl"><label for="rth">Nutation <span class="m cs">θ</span></label><input type="range" id="rth" min="0" max="360" step="1" value="25"><input type="number" id="nth" min="0" max="360" value="25" aria-label="θ en degrés"></div>
+    <div class="sl"><label for="rphi">Rotation propre <span class="m c2">φ</span></label><input type="range" id="rphi" min="0" max="360" step="1" value="40"><input type="number" id="nphi" min="0" max="360" value="40" aria-label="φ en degrés"></div>
+    <div class="tg" id="tg">
+      <label><input type="checkbox" data-b="b1" checked><span class="c1">b<sub>1</sub></span></label>
+      <label><input type="checkbox" data-b="bp" checked><span class="cp">b′</span></label>
+      <label><input type="checkbox" data-b="bs" checked><span class="cs">b″</span></label>
+      <label><input type="checkbox" data-b="b2" checked><span class="c2">b<sub>2</sub></span></label>
+      <label><input type="checkbox" data-b="arc" checked>angles</label>
+    </div>
+    <div class="row">
+      <button id="obj" aria-pressed="false" title="Toupie liée à b2 : axe z2, bande rouge selon x2">Afficher la toupie</button>
+      <button id="anim" aria-pressed="false" title="Rejoue les trois rotations depuis 0 : précession, puis nutation, puis rotation propre">Animer</button>
+      <button id="rst">Réinitialiser</button>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=Math.PI/180;
+let A={psi:30,th:25,phi:40};
+const show={b1:1,bp:1,bs:1,b2:1,arc:1};
+let obj=false,anim=false,az=0.55,el=0.38,raf=0;
+const keys=[['psi','rpsi','npsi'],['th','rth','nth'],['phi','rphi','nphi']];
+const col=()=>{const s=getComputedStyle(document.body);const g=n=>s.getPropertyValue(n).trim();
+  // light-dark() is resolved by computing on an element
+  const p=document.createElement('i');document.body.appendChild(p);const o={};
+  for(const n of ['b1','b1p','b1s','b2','mut','ink','pl','ln']){p.style.color='var(--'+n+')';o[n]=getComputedStyle(p).color}
+  p.remove();return o};
+let C=col();
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':mq.matches};
+const thmLabel=()=>{const d=isDark();$('thm').textContent=d?'Mode clair':'Mode sombre';$('thm').setAttribute('aria-pressed',d)};
+mq.addEventListener('change',()=>{C=col();render();thmLabel()});
+$('thm').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('euler-theme',t)}catch(e){}thmLabel()});
+try{const t=localStorage.getItem('euler-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+C=col();thmLabel();
+new MutationObserver(()=>{C=col();render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const lin=(a,ka,b,kb)=>add(mul(a,ka),mul(b,kb));
+function bases(){
+  const p=A.psi*R,t=A.th*R,f=A.phi*R;
+  const x1=[1,0,0],y1=[0,1,0],z1=[0,0,1];
+  const u=[Math.cos(p),Math.sin(p),0],v=[-Math.sin(p),Math.cos(p),0];
+  const w=lin(v,Math.cos(t),z1,Math.sin(t)),z2=lin(v,-Math.sin(t),z1,Math.cos(t));
+  const x2=lin(u,Math.cos(f),w,Math.sin(f)),y2=lin(u,-Math.sin(f),w,Math.cos(f));
+  return {x1,y1,z1,u,v,w,z2,x2,y2};
+}
+
+/* ---------- 3D ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');
+let W=0,H=0,S=1;
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);S=Math.min(W*0.8,H)*0.3;draw()}
+function proj(p){
+  const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  const X=ca*p[1]-sa*p[0],D=ca*p[0]+sa*p[1];
+  const Y=p[2]*ce-D*se,Z=D*ce+p[2]*se;
+  const k=1/(1-Z/7);
+  return [W/2+X*S*k,H*0.52-Y*S*k,Z];
+}
+function vlabel(x,y,l,sub,c,fs){
+  cx.save();cx.fillStyle=c;cx.strokeStyle=c;cx.font='italic '+fs+'px "STIX Two Text",Georgia,serif';
+  const w1=cx.measureText(l).width;cx.fillText(l,x,y);let w=w1;
+  if(sub){cx.font='italic '+(fs*0.68)+'px "STIX Two Text",Georgia,serif';cx.fillText(sub,x+w1+1,y+fs*0.25);w+=cx.measureText(sub).width+1}
+  const ay=y-fs*0.82;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x,ay);cx.lineTo(x+w+2,ay);cx.stroke();
+  cx.beginPath();cx.moveTo(x+w+4,ay);cx.lineTo(x+w-1,ay-2.6);cx.lineTo(x+w-1,ay+2.6);cx.fill();cx.restore();
+}
+function arrow3(v,c,l,sub,len,lw){
+  const o=proj([0,0,0]),e=proj(mul(v,len));
+  const dx=e[0]-o[0],dy=e[1]-o[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,h=Math.min(11,L*0.4);
+  cx.strokeStyle=c;cx.fillStyle=c;cx.lineWidth=lw;cx.beginPath();cx.moveTo(o[0],o[1]);cx.lineTo(e[0]-ux*h*0.6,e[1]-uy*h*0.6);cx.stroke();
+  cx.beginPath();cx.moveTo(e[0],e[1]);cx.lineTo(e[0]-ux*h-uy*h*0.42,e[1]-uy*h+ux*h*0.42);cx.lineTo(e[0]-ux*h+uy*h*0.42,e[1]-uy*h-ux*h*0.42);cx.closePath();cx.fill();
+  const lx=e[0]+ux*12-6,ly=e[1]+uy*12+6;vlabel(lx,ly,l,sub,c,17);
+}
+function arc3(a,b,ang,r,c,txt){
+  if(Math.abs(ang)<0.5)return;
+  const n=40,pts=[];for(let i=0;i<=n;i++){const t=ang*R*i/n;pts.push(proj(lin(a,Math.cos(t)*r,b,Math.sin(t)*r)))}
+  cx.strokeStyle=c;cx.fillStyle=c;cx.lineWidth=1.6;cx.setLineDash([]);cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();
+  const p=pts[n],q=pts[n-3],dx=p[0]-q[0],dy=p[1]-q[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(p[0]-ux*8-uy*3.5,p[1]-uy*8+ux*3.5);cx.lineTo(p[0]-ux*8+uy*3.5,p[1]-uy*8-ux*3.5);cx.fill();
+  const m=proj(lin(a,Math.cos(ang*R/2)*r*1.28,b,Math.sin(ang*R/2)*r*1.28));
+  cx.font='italic 18px "STIX Two Text",Georgia,serif';cx.fillText(txt,m[0]-5,m[1]+6);
+}
+/* toupie : profil de révolution (r,h) le long de z2, pointe en O */
+const prof=[[0,0],[0.1,0.12],[0.36,0.5],[0.5,0.68],[0.5,0.74],[0.38,0.86],[0.09,0.9],[0.09,1.22],[0.05,1.26],[0,1.26]];
+const NS=36;
+function top(B){
+  const faces=[];
+  for(let i=0;i<prof.length-1;i++)for(let j=0;j<NS;j++){
+    const a0=2*Math.PI*j/NS,a1=2*Math.PI*(j+1)/NS;
+    const P=(r,h,a)=>add(add(mul(B.x2,r*Math.cos(a)),mul(B.y2,r*Math.sin(a))),mul(B.z2,h));
+    const [r0,h0]=prof[i],[r1,h1]=prof[i+1];
+    const q=[P(r0,h0,a0),P(r0,h0,a1),P(r1,h1,a1),P(r1,h1,a0)];
+    const am=(a0+a1)/2,dr=r1-r0,dh=h1-h0;
+    const nl=[dh*Math.cos(am),dh*Math.sin(am),-dr];
+    const n=add(add(mul(B.x2,nl[0]),mul(B.y2,nl[1])),mul(B.z2,nl[2]));
+    const stripe=(j===0||j===NS-1)&&i>=2&&i<=4;
+    faces.push({q,n,stripe,band:i===4||i===3});
+  }
+  const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  const view=[ (ca*ce), (sa*ce), se ]; // direction toward viewer
+  const light=[0.35,-0.2,0.9];const ll=Math.hypot(...light);
+  const list=faces.map(f=>{const pp=f.q.map(p=>proj(mul(p,1.05)));return {f,pp,z:pp.reduce((s,p)=>s+p[2],0)/4}}).sort((a,b)=>a.z-b.z);
+  for(const {f,pp} of list){
+    const nn=Math.hypot(...f.n)||1;const dv=(f.n[0]*view[0]+f.n[1]*view[1]+f.n[2]*view[2])/nn;
+    if(dv<-0.02)continue;
+    const li=Math.max(0,(f.n[0]*light[0]+f.n[1]*light[1]+f.n[2]*light[2])/nn/ll);
+    const k=0.45+0.55*li;
+    const base=f.stripe?[217,32,42]:f.band?[60,60,58]:[232,176,58];
+    cx.fillStyle=`rgba(${base.map(c=>Math.round(c*k)).join(',')},0.93)`;
+    cx.beginPath();pp.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill();
+    cx.strokeStyle=cx.fillStyle;cx.lineWidth=0.6;cx.stroke();
+  }
+}
+function draw(){
+  if(!W)return;
+  cx.clearRect(0,0,W,H);
+  const B=bases(),L=1.45;
+  // plan (x1,y1) en pointillé
+  cx.strokeStyle=C.ln;cx.lineWidth=1;cx.setLineDash([4,4]);cx.beginPath();
+  for(let i=0;i<=64;i++){const t=2*Math.PI*i/64;const p=proj([Math.cos(t)*1.2,Math.sin(t)*1.2,0]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}
+  cx.stroke();cx.setLineDash([]);
+  if(obj)top(B);
+  if(show.b1){arrow3(B.x1,C.b1,'x','1',L,1.6);arrow3(B.y1,C.b1,'y','1',L,1.6);arrow3(B.z1,C.b1,'z','1',L,1.6)}
+  if(show.bp){arrow3(B.u,C.b1p,'u','',L*0.92,2);arrow3(B.v,C.b1p,'v','',L*0.92,2)}
+  if(show.bs){arrow3(B.w,C.b1s,'w','',L*0.84,2);arrow3(B.z2,C.b1s,'z','2',L*1.05,2.2)}
+  if(show.b2){arrow3(B.x2,C.b2,'x','2',L*0.78,2.2);arrow3(B.y2,C.b2,'y','2',L*0.78,2.2)}
+  if(show.arc){
+    arc3(B.x1,B.y1,A.psi,0.5,C.b1p,'ψ');
+    arc3(B.z1,mul(B.v,-1),A.th,0.62,C.b1s,'θ');
+    arc3(B.u,B.w,A.phi,0.4,C.b2,'φ');
+  }
+  const o=proj([0,0,0]);cx.fillStyle=C.ink;cx.beginPath();cx.arc(o[0],o[1],3,0,7);cx.fill();
+  cx.font='italic 16px "STIX Two Text",Georgia,serif';cx.fillText('O',o[0]-16,o[1]+16);
+}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,az,el];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*0.008;el=Math.max(-1.45,Math.min(1.45,drag[3]+(e.clientY-drag[1])*0.008));draw()});
+cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab'});
+
+/* ---------- figures planes (SVG) ---------- */
+const NS2='http://www.w3.org/2000/svg';
+const f2u=n=>(Math.abs(n)<5e-4?0:n).toFixed(3).replace('.',',').replace(/^0,000$/,'0');
+function svlab(x,y,l,sub,c){
+  const w=l.length*9+(sub?7:0);
+  return `<g fill="${c}" stroke="${c}"><text x="${x}" y="${y}" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="17" stroke="none">${l}${sub?`<tspan font-size="11" dy="4">${sub}</tspan>`:''}</text><path d="M${x} ${y-14}h${w}" stroke-width="1.1" fill="none"/><path d="M${x+w+3} ${y-14}l-5 -2.4v4.8z" stroke="none"/></g>`;
+}
+function sarrow(a,len,c,l,sub,lw){
+  const x=Math.cos(a)*len,y=-Math.sin(a)*len,hx=Math.cos(a),hy=-Math.sin(a);
+  const lx=Math.cos(a)*(len+18)-7,ly=-Math.sin(a)*(len+18)+6;
+  return `<line x1="0" y1="0" x2="${x-hx*7}" y2="${y-hy*7}" stroke="${c}" stroke-width="${lw}"/><path d="M${x} ${y}L${x-hx*11-hy*4.5} ${y-hy*11+hx*4.5}L${x-hx*11+hy*4.5} ${y-hy*11-hx*4.5}z" fill="${c}"/>`+svlab(lx,ly,l,sub,c);
+}
+function sarc(a0,a1,r,c,txt){
+  if(Math.abs(a1-a0)<0.5*R)return '';
+  const p=t=>[Math.cos(t)*r,-Math.sin(t)*r];
+  const [x0,y0]=p(a0),[x1,y1]=p(a1),large=Math.abs(a1-a0)>Math.PI?1:0,sw=a1>a0?0:1;
+  const d=a1>a0?1:-1,tx=-Math.sin(a1)*d,ty=-Math.cos(a1)*d;
+  const nx=Math.cos(a1),ny=-Math.sin(a1);
+  const m=p((a0+a1)/2).map(v=>v*1.32);
+  return `<path d="M${x0} ${y0}A${r} ${r} 0 ${large} ${sw} ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M${x1} ${y1}l${-tx*8+nx*3.5} ${-ty*8+ny*3.5}l${-nx*7} ${-ny*7}z" fill="${c}"/><text x="${m[0]-5}" y="${m[1]+6}" fill="${c}" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="17">${txt}</text>`;
+}
+function plane(id,ang,cR,cN,ref,nw,ax,axC){
+  const a=ang*R;
+  let s=`<circle r="7" fill="none" stroke="${axC}" stroke-width="1.6"/><circle r="2.2" fill="${axC}"/>`+svlab(-30,24,ax[0],ax[1],axC);
+  s+=sarrow(0,90,cR,ref[0][0],ref[0][1],1.6)+sarrow(Math.PI/2,90,cR,ref[1][0],ref[1][1],1.6);
+  s+=sarrow(a,90,cN,nw[0][0],nw[0][1],2.2)+sarrow(a+Math.PI/2,90,cN,nw[1][0],nw[1][1],2.2);
+  s+=sarc(0,a,46,cN,'')+sarc(Math.PI/2,a+Math.PI/2,52,cN,'');
+  // label angle once, near first arc
+  const m=a/2;s+=`<text x="${Math.cos(m)*62-5}" y="${-Math.sin(m)*62+6}" fill="${cN}" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="18">${['ψ','θ','φ'][id-1]}</text>`;
+  $('f'+id).innerHTML=s;
+}
+function render(){
+  plane(1,A.psi,C.b1,C.b1p,[['x','1'],['y','1']],[['u',''],['v','']],['z','1'],C.b1);
+  plane(2,A.th,C.b1p,C.b1s,[['v',''],['z','1']],[['w',''],['z','2']],['u',''],C.b1p);
+  plane(3,A.phi,C.b1s,C.b2,[['u',''],['w','']],[['x','2'],['y','2']],['z','2'],C.b1s);
+  draw();
+}
+/* ---------- contrôles ---------- */
+for(const [k,r,n] of keys){
+  $(r).addEventListener('input',()=>{const q=+$(r).value;stopAnim(true);A[k]=q;$(n).value=A[k];render()});
+  $(n).addEventListener('input',()=>{let v=+$(n).value;stopAnim(true);if(isNaN(v))return;v=Math.max(0,Math.min(360,v));A[k]=v;$(r).value=v;render()});
+}
+const sync=()=>{for(const [k,r,n] of keys){$(r).value=Math.round(A[k]);$(n).value=Math.round(A[k])}};
+$('tg').addEventListener('change',e=>{const b=e.target.dataset.b;if(b){show[b]=e.target.checked;draw()}});
+$('obj').addEventListener('click',()=>{obj=!obj;$('obj').setAttribute('aria-pressed',obj);$('obj').textContent=obj?'Masquer la toupie':'Afficher la toupie';draw()});
+let T=null,t0=0;
+const ord=['psi','th','phi'];
+function stopAnim(restore){
+  if(!anim)return;anim=false;cancelAnimationFrame(raf);
+  if(restore&&T)A={...T};T=null;
+  $('anim').setAttribute('aria-pressed',false);$('anim').textContent='Animer';sync();render();
+}
+/* 3 phases : ψ de 0 à sa valeur, puis θ, puis φ (≈ 90°/s, pause de 0,3 s) */
+function step(ts){
+  if(!anim)return;if(!t0)t0=ts;let e=(ts-t0)/1000;
+  const B={psi:0,th:0,phi:0};let done=true;
+  for(const k of ord){
+    const d=Math.max(0.5,T[k]/90);
+    if(e>=d){B[k]=T[k];e-=d+0.3;continue}
+    const x=Math.max(0,e/d),ease=x<.5?2*x*x:1-((-2*x+2)**2)/2;
+    B[k]=T[k]*ease;done=false;break;
+  }
+  A=B;sync();render();
+  if(done){stopAnim(true);return}
+  raf=requestAnimationFrame(step);
+}
+$('anim').addEventListener('click',()=>{
+  if(anim){stopAnim(true);return}
+  T={...A};anim=true;t0=0;if(!obj)$('obj').click();
+  $('anim').setAttribute('aria-pressed',true);$('anim').textContent='Arrêter';raf=requestAnimationFrame(step);
+});
+$('rst').addEventListener('click',()=>{stopAnim(false);A={psi:30,th:25,phi:40};az=0.55;el=0.38;sync();render()});
+const ro=new ResizeObserver(size);ro.observe(cv);
+render();
+document.fonts&&document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
