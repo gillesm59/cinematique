@@ -59,15 +59,15 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <header>
   <h1>Angles d'Euler</h1>
-  <p>Orientation de b<sub>2</sub> par rapport à b<sub>1</sub> : précession <span class="m">ψ</span> autour de <span class="v c1">z<sub>1</sub></span>, nutation <span class="m">θ</span> autour de <span class="v cp">u</span>, rotation propre <span class="m">φ</span> autour de <span class="v cs">z<sub>2</sub></span> (angles en degrés, de 0 à 360°).</p>
+  <p>Orientation de b<sub>2</sub> par rapport à b<sub>1</sub> : précession <span class="m">ψ</span> autour de <span class="v c1">z<sub>1</sub></span>, nutation <span class="m">θ</span> autour de <span class="v cp">u</span>, rotation propre <span class="m">φ</span> autour de <span class="v c2">z<sub>2</sub></span> (angles en degrés, de 0 à 360°).</p>
   <button id="thm" aria-pressed="false">Mode sombre</button>
 </header>
 <section id="top">
   <div id="stage"><canvas id="cv" aria-label="Vue 3D des bases b1, b', b'' et b2"></canvas><div id="hint">Glisser pour tourner la vue</div></div>
   <div id="figs">
     <div class="fc"><h3>1. Précession <span class="m">ψ</span> autour de <span class="v c1">z<sub>1</sub></span></h3><p class="st">b<sub>1</sub> → b′ = (<span class="v cp">u</span>, <span class="v cp">v</span>, <span class="v c1">z<sub>1</sub></span>), <span class="m">ψ</span> = (<span class="v c1">x<sub>1</sub></span>, <span class="v cp">u</span>) = (<span class="v c1">y<sub>1</sub></span>, <span class="v cp">v</span>)</p><svg id="f1" viewBox="-112 -118 232 150"></svg></div>
-    <div class="fc"><h3>2. Nutation <span class="m">θ</span> autour de <span class="v cp">u</span></h3><p class="st">b′ → b″ = (<span class="v cp">u</span>, <span class="v cs">w</span>, <span class="v cs">z<sub>2</sub></span>), <span class="m">θ</span> = (<span class="v cp">v</span>, <span class="v cs">w</span>) = (<span class="v c1">z<sub>1</sub></span>, <span class="v cs">z<sub>2</sub></span>)</p><svg id="f2" viewBox="-112 -118 232 150"></svg></div>
-    <div class="fc"><h3>3. Rotation propre <span class="m">φ</span> autour de <span class="v cs">z<sub>2</sub></span></h3><p class="st">b″ → b<sub>2</sub> = (<span class="v c2">x<sub>2</sub></span>, <span class="v c2">y<sub>2</sub></span>, <span class="v cs">z<sub>2</sub></span>), <span class="m">φ</span> = (<span class="v cp">u</span>, <span class="v c2">x<sub>2</sub></span>) = (<span class="v cs">w</span>, <span class="v c2">y<sub>2</sub></span>)</p><svg id="f3" viewBox="-112 -118 232 150"></svg></div>
+    <div class="fc"><h3>2. Nutation <span class="m">θ</span> autour de <span class="v cp">u</span></h3><p class="st">b′ → b″ = (<span class="v cp">u</span>, <span class="v cs">w</span>, <span class="v c2">z<sub>2</sub></span>), <span class="m">θ</span> = (<span class="v cp">v</span>, <span class="v cs">w</span>) = (<span class="v c1">z<sub>1</sub></span>, <span class="v c2">z<sub>2</sub></span>)</p><svg id="f2" viewBox="-112 -118 232 150"></svg></div>
+    <div class="fc"><h3>3. Rotation propre <span class="m">φ</span> autour de <span class="v c2">z<sub>2</sub></span></h3><p class="st">b″ → b<sub>2</sub> = (<span class="v c2">x<sub>2</sub></span>, <span class="v c2">y<sub>2</sub></span>, <span class="v c2">z<sub>2</sub></span>), <span class="m">φ</span> = (<span class="v cp">u</span>, <span class="v c2">x<sub>2</sub></span>) = (<span class="v cs">w</span>, <span class="v c2">y<sub>2</sub></span>)</p><svg id="f3" viewBox="-112 -118 232 150"></svg></div>
   </div>
   <div id="panel">
     <div class="sl"><label for="rpsi">Précession <span class="m cp">ψ</span></label><input type="range" id="rpsi" min="0" max="360" step="1" value="30"><input type="number" id="npsi" min="0" max="360" value="30" aria-label="ψ en degrés"></div>
@@ -78,7 +78,10 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
       <label><input type="checkbox" data-b="bp" checked><span class="cp">b′</span></label>
       <label><input type="checkbox" data-b="bs" checked><span class="cs">b″</span></label>
       <label><input type="checkbox" data-b="b2" checked><span class="c2">b<sub>2</sub></span></label>
-      <label><input type="checkbox" data-b="arc" checked>angles</label>
+      <label><input type="checkbox" data-b="z2" checked><span class="v c2">z<sub>2</sub></span></label>
+      <label><input type="checkbox" data-b="psi" checked><span class="m cp">ψ</span></label>
+      <label><input type="checkbox" data-b="th" checked><span class="m cs">θ</span></label>
+      <label><input type="checkbox" data-b="phi" checked><span class="m c2">φ</span></label>
     </div>
     <div class="row">
       <button id="obj" aria-pressed="false" title="Toupie liée à b2 : axe z2, bande rouge selon x2">Afficher la toupie</button>
@@ -93,7 +96,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 const $=id=>document.getElementById(id);
 const R=Math.PI/180;
 let A={psi:30,th:25,phi:40};
-const show={b1:1,bp:1,bs:1,b2:1,arc:1};
+const show={b1:1,bp:1,bs:1,b2:1,z2:1,psi:1,th:1,phi:1};
 let obj=false,anim=false,az=0.55,el=0.38,raf=0;
 const keys=[['psi','rpsi','npsi'],['th','rth','nth'],['phi','rphi','nphi']];
 const col=()=>{const s=getComputedStyle(document.body);const g=n=>s.getPropertyValue(n).trim();
@@ -199,13 +202,12 @@ function draw(){
   if(obj)top(B);
   if(show.b1){arrow3(B.x1,C.b1,'x','1',L,1.6);arrow3(B.y1,C.b1,'y','1',L,1.6);arrow3(B.z1,C.b1,'z','1',L,1.6)}
   if(show.bp){arrow3(B.u,C.b1p,'u','',L*0.92,2);arrow3(B.v,C.b1p,'v','',L*0.92,2)}
-  if(show.bs){arrow3(B.w,C.b1s,'w','',L*0.84,2);arrow3(B.z2,C.b1s,'z','2',L*1.05,2.2)}
+  if(show.bs)arrow3(B.w,C.b1s,'w','',L*0.84,2);
+  if(show.z2)arrow3(B.z2,C.b2,'z','2',L*1.05,2.2);
   if(show.b2){arrow3(B.x2,C.b2,'x','2',L*0.78,2.2);arrow3(B.y2,C.b2,'y','2',L*0.78,2.2)}
-  if(show.arc){
-    arc3(B.x1,B.y1,A.psi,0.5,C.b1p,'ψ');
-    arc3(B.z1,mul(B.v,-1),A.th,0.62,C.b1s,'θ');
-    arc3(B.u,B.w,A.phi,0.4,C.b2,'φ');
-  }
+  if(show.psi)arc3(B.x1,B.y1,A.psi,0.5,C.b1p,'ψ');
+  if(show.th)arc3(B.z1,mul(B.v,-1),A.th,0.62,C.b1s,'θ');
+  if(show.phi)arc3(B.u,B.w,A.phi,0.4,C.b2,'φ');
   const o=proj([0,0,0]);cx.fillStyle=C.ink;cx.beginPath();cx.arc(o[0],o[1],3,0,7);cx.fill();
   cx.font='italic 16px "STIX Two Text",Georgia,serif';cx.fillText('O',o[0]-16,o[1]+16);
 }
@@ -235,11 +237,11 @@ function sarc(a0,a1,r,c,txt){
   const m=p((a0+a1)/2).map(v=>v*1.32);
   return `<path d="M${x0} ${y0}A${r} ${r} 0 ${large} ${sw} ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M${x1} ${y1}l${-tx*8+nx*3.5} ${-ty*8+ny*3.5}l${-nx*7} ${-ny*7}z" fill="${c}"/><text x="${m[0]-5}" y="${m[1]+6}" fill="${c}" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="17">${txt}</text>`;
 }
-function plane(id,ang,cR,cN,ref,nw,ax,axC){
+function plane(id,ang,cR,cN,ref,nw,ax,axC,cN2=cN){
   const a=ang*R;
   let s=`<circle r="7" fill="none" stroke="${axC}" stroke-width="1.6"/><circle r="2.2" fill="${axC}"/>`+svlab(-30,24,ax[0],ax[1],axC);
   s+=sarrow(0,90,cR,ref[0][0],ref[0][1],1.6)+sarrow(Math.PI/2,90,cR,ref[1][0],ref[1][1],1.6);
-  s+=sarrow(a,90,cN,nw[0][0],nw[0][1],2.2)+sarrow(a+Math.PI/2,90,cN,nw[1][0],nw[1][1],2.2);
+  s+=sarrow(a,90,cN,nw[0][0],nw[0][1],2.2)+sarrow(a+Math.PI/2,90,cN2,nw[1][0],nw[1][1],2.2);
   s+=sarc(0,a,46,cN,'')+sarc(Math.PI/2,a+Math.PI/2,52,cN,'');
   // label angle once, near first arc
   const m=a/2;s+=`<text x="${Math.cos(m)*62-5}" y="${-Math.sin(m)*62+6}" fill="${cN}" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="18">${['ψ','θ','φ'][id-1]}</text>`;
@@ -247,8 +249,8 @@ function plane(id,ang,cR,cN,ref,nw,ax,axC){
 }
 function render(){
   plane(1,A.psi,C.b1,C.b1p,[['x','1'],['y','1']],[['u',''],['v','']],['z','1'],C.b1);
-  plane(2,A.th,C.b1p,C.b1s,[['v',''],['z','1']],[['w',''],['z','2']],['u',''],C.b1p);
-  plane(3,A.phi,C.b1s,C.b2,[['u',''],['w','']],[['x','2'],['y','2']],['z','2'],C.b1s);
+  plane(2,A.th,C.b1p,C.b1s,[['v',''],['z','1']],[['w',''],['z','2']],['u',''],C.b1p,C.b2);
+  plane(3,A.phi,C.b1s,C.b2,[['u',''],['w','']],[['x','2'],['y','2']],['z','2'],C.b2);
   draw();
 }
 /* ---------- contrôles ---------- */
@@ -266,12 +268,12 @@ function stopAnim(restore){
   if(restore&&T)A={...T};T=null;
   $('anim').setAttribute('aria-pressed',false);$('anim').textContent='Animer';sync();render();
 }
-/* 3 phases : ψ de 0 à sa valeur, puis θ, puis φ (≈ 90°/s, pause de 0,3 s) */
+/* 3 phases : ψ de 0 à sa valeur, puis θ, puis φ (≈ 60°/s, pause de 0,3 s) */
 function step(ts){
   if(!anim)return;if(!t0)t0=ts;let e=(ts-t0)/1000;
   const B={psi:0,th:0,phi:0};let done=true;
   for(const k of ord){
-    const d=Math.max(0.5,T[k]/90);
+    const d=Math.max(0.75,T[k]/60);
     if(e>=d){B[k]=T[k];e-=d+0.3;continue}
     const x=Math.max(0,e/d),ease=x<.5?2*x*x:1-((-2*x+2)**2)/2;
     B[k]=T[k]*ease;done=false;break;
