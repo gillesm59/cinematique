@@ -40,7 +40,9 @@ header p{flex:1;color:var(--mut);margin:0;font-size:14px;line-height:1.5;min-wid
 .fc h3{font-size:14px;font-weight:500;margin:0;line-height:1.35}
 .fc .st{font-size:12px;color:var(--mut);margin:0;line-height:1.4}
 .fc svg{flex:1;min-height:0;width:100%;display:block}
-@media(max-width:860px){.fc svg{flex:none;height:240px}}
+@media(max-width:860px){.fc svg{flex:none;height:240px}
+#stage{order:1;height:44vh;min-height:260px}#panel{order:2}#figs{order:3}
+header p{font-size:13px}}
 #panel{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
 .sl{display:flex;align-items:center;gap:8px;flex:1 1 220px}
 .sl label{font-size:14px;white-space:nowrap}
@@ -129,7 +131,7 @@ function bases(){
 /* ---------- 3D ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');
 let W=0,H=0,S=1;
-function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);S=Math.min(W*0.8,H)*0.3;draw()}
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);S=Math.min(W,H)*0.3;draw()}
 function proj(p){
   const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
   const X=ca*p[1]-sa*p[0],D=ca*p[0]+sa*p[1];
